@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <title>Apollo Dock</title>
   <link rel="stylesheet" href="dock.css" />
+  <link rel="stylesheet" href="../tools/writing-assistant/panel/panel.css" />
 </head>
 <body class="theme-dark mode-bubble">
   <!-- BUBBLE MODE -->
@@ -77,6 +78,67 @@
     </section>
   </div>
 
+  <!-- WRITING ASSISTANT PANEL (expands the dock window in place) -->
+  <div id="waPanel" class="wa-panel" hidden>
+    <header class="wa-header">
+      <span class="wa-title">✍️ Writing Assistant</span>
+      <button class="icon-btn" id="waCloseBtn" title="Close">✕</button>
+    </header>
+
+    <section class="wa-section wa-snippets">
+      <div class="wa-section-head">
+        <span class="wa-section-title">Snippets</span>
+        <button class="wa-btn wa-btn-ghost wa-btn-small" id="waAddSnippetBtn">+ Add</button>
+      </div>
+      <div class="wa-snippet-list" id="waSnippetList"></div>
+
+      <form class="wa-snippet-form" id="waSnippetForm" hidden>
+        <input type="text" id="waSnippetTrigger" placeholder="/trigger" autocomplete="off" spellcheck="false" />
+        <input type="text" id="waSnippetLabel" placeholder="Name" autocomplete="off" />
+        <textarea id="waSnippetContent" placeholder="Snippet content…" rows="3"></textarea>
+        <div class="wa-form-error" id="waSnippetError" hidden></div>
+        <div class="wa-form-actions">
+          <button type="submit" class="wa-btn wa-btn-primary">Save</button>
+          <button type="button" class="wa-btn wa-btn-ghost" id="waSnippetCancelBtn">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="wa-section wa-composer">
+      <div class="wa-section-head">
+        <span class="wa-section-title">Correction</span>
+        <span class="wa-check-status" id="waCheckStatus"></span>
+      </div>
+
+      <div class="wa-style-row" id="waStyleRow">
+        <button class="wa-btn wa-btn-ghost wa-btn-small" data-style="professional">Profesional</button>
+        <button class="wa-btn wa-btn-ghost wa-btn-small" data-style="friendly">Amigable</button>
+        <button class="wa-btn wa-btn-ghost wa-btn-small" data-style="concise">Conciso</button>
+        <button class="wa-btn wa-btn-ghost wa-btn-small" data-style="expand">Extender</button>
+      </div>
+
+      <textarea
+        id="waTextbox"
+        class="wa-textbox"
+        placeholder="Escribe aquí… usa /trigger para expandir un snippet."
+        spellcheck="false"
+      ></textarea>
+
+      <div class="wa-matches" id="waMatches"></div>
+
+      <div class="wa-suggestion" id="waSuggestion" hidden>
+        <div class="wa-suggestion-label" id="waSuggestionLabel"></div>
+        <div class="wa-suggestion-text" id="waSuggestionText"></div>
+        <div class="wa-form-actions" id="waSuggestionActions">
+          <button class="wa-btn wa-btn-primary" id="waSuggestionAccept">Aceptar</button>
+          <button class="wa-btn wa-btn-ghost" id="waSuggestionReject">Descartar</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
   <script src="dock.js"></script>
+  <script src="../tools/writing-assistant/core/trigger-parser.js"></script>
+  <script src="../tools/writing-assistant/panel/panel.js"></script>
 </body>
 </html>

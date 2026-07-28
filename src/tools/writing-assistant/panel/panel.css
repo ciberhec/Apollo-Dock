@@ -1,0 +1,163 @@
+/* Writing Assistant panel — lives inside dock.html, so it inherits the
+   dock's :root / body.theme-dark / body.theme-light variables for free.
+   No color tokens are redeclared here. */
+
+.wa-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  overflow-y: auto;
+  -webkit-app-region: no-drag;
+}
+.wa-panel[hidden] { display: none; }
+
+.wa-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.wa-title { font-size: 15px; font-weight: 600; color: var(--fg); }
+
+.wa-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.wa-snippets { flex: 0 0 auto; max-height: 40%; overflow-y: auto; }
+.wa-composer { flex: 1 1 auto; min-height: 0; }
+
+.wa-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.wa-section-title { font-size: 12px; font-weight: 600; color: var(--fg-dim); text-transform: uppercase; letter-spacing: 0.04em; }
+.wa-check-status { font-size: 11px; color: var(--fg-dim); }
+
+.wa-snippet-list { display: flex; flex-direction: column; gap: 6px; }
+
+.wa-snippet-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+}
+.wa-snippet-trigger { font-family: monospace; font-size: 12px; color: var(--accent); flex-shrink: 0; }
+.wa-snippet-label { font-size: 12px; color: var(--fg); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wa-snippet-actions { display: flex; gap: 4px; flex-shrink: 0; }
+.wa-snippet-actions button {
+  background: transparent;
+  border: none;
+  color: var(--fg-dim);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: inherit;
+  padding: 2px 4px;
+}
+.wa-snippet-actions button:hover { color: var(--fg); }
+.wa-snippet-empty { font-size: 11px; color: var(--fg-dim); padding: 4px 0; }
+
+.wa-snippet-form { display: flex; flex-direction: column; gap: 6px; }
+.wa-snippet-form[hidden] { display: none; }
+.wa-snippet-form input,
+.wa-snippet-form textarea,
+.wa-textbox {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  resize: none;
+}
+.wa-snippet-form input::placeholder,
+.wa-snippet-form textarea::placeholder,
+.wa-textbox::placeholder { color: var(--fg-dim); }
+.wa-snippet-form input:focus,
+.wa-snippet-form textarea:focus,
+.wa-textbox:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 217, 77, 0.25); }
+
+.wa-form-error { font-size: 11px; color: var(--danger); }
+.wa-form-error[hidden] { display: none; }
+
+.wa-form-actions { display: flex; gap: 8px; }
+
+.wa-btn {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.05s ease;
+}
+.wa-btn:active { transform: translateY(1px); }
+.wa-btn-primary { background: var(--button-bg); color: var(--button-fg); }
+.wa-btn-primary:hover { background: var(--accent-hover); }
+.wa-btn-ghost { background: transparent; color: var(--fg); border-color: var(--border); }
+.wa-btn-ghost:hover { background: var(--bg-elev); }
+.wa-btn-small { padding: 5px 8px; font-size: 11px; }
+
+.wa-style-row { display: flex; flex-wrap: wrap; gap: 6px; flex-shrink: 0; }
+.wa-style-row .wa-btn.active { background: var(--accent-disabled); border-color: var(--accent); }
+
+.wa-textbox {
+  flex: 1 1 auto;
+  min-height: 120px;
+  width: 100%;
+}
+
+.wa-matches { display: flex; flex-direction: column; gap: 6px; max-height: 140px; overflow-y: auto; flex-shrink: 0; }
+.wa-match {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  font-size: 11px;
+}
+.wa-match-message { color: var(--fg); }
+.wa-match-replacements { display: flex; flex-wrap: wrap; gap: 4px; }
+.wa-match-chip {
+  background: var(--bg-elev);
+  border: 1px solid var(--border-soft);
+  color: var(--fg);
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.wa-match-chip:hover { border-color: var(--accent); }
+
+.wa-suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  background: var(--bg-elev);
+  flex-shrink: 0;
+}
+.wa-suggestion[hidden] { display: none; }
+.wa-suggestion-label { font-size: 11px; font-weight: 600; color: var(--fg-dim); text-transform: uppercase; }
+.wa-suggestion-text { font-size: 13px; color: var(--fg); white-space: pre-wrap; max-height: 120px; overflow-y: auto; }

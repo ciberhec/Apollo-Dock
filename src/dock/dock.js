@@ -60,16 +60,24 @@ function renderTools() {
   els.sidebarToolList.innerHTML = '';
 
   registry.tools.forEach((tool) => {
+    // "entry" is only read by api.openTool()'s new-window path; panel-mode
+    // tools (windowMode: 'panel') expand the dock itself in place instead,
+    // via window.WAPanel, and never open a new BrowserWindow.
+    const launch = () => {
+      if (tool.windowMode === 'panel') window.WAPanel.open(tool);
+      else api.openTool(tool.id);
+    };
+
     const card = document.createElement('div');
     card.className = 'tool-card';
     card.innerHTML = `<span class="tool-icon">${tool.icon || '🔧'}</span><span class="tool-name">${tool.name}</span>`;
-    card.addEventListener('click', () => api.openTool(tool.id));
+    card.addEventListener('click', launch);
     els.bubbleToolGrid.appendChild(card);
 
     const row = document.createElement('div');
     row.className = 'sidebar-tool-row';
     row.innerHTML = `<span class="tool-icon">${tool.icon || '🔧'}</span><span class="tool-name">${tool.name}</span>`;
-    row.addEventListener('click', () => api.openTool(tool.id));
+    row.addEventListener('click', launch);
     els.sidebarToolList.appendChild(row);
   });
 }

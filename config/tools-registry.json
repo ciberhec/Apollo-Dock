@@ -6,6 +6,15 @@
       "icon": "🌐",
       "description": "DNS authentication & email deliverability checker",
       "entry": "tools/domain-agent/index.html"
+    },
+    {
+      "id": "writing-assistant",
+      "name": "Writing Assistant",
+      "icon": "✍️",
+      "description": "Snippets, live grammar checking, and style rewriting",
+      "windowMode": "panel",
+      "panelSize": { "width": 640, "height": 780 },
+      "entry": "tools/writing-assistant/panel/panel.html"
     }
   ]
 }

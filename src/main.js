@@ -8,6 +8,10 @@ const analyzer  = require('./tools/domain-agent/core/analyzer');
 const domainAge = require('./tools/domain-agent/core/domain-age');
 const updater   = require('./core/updater');
 
+const snippetStore = require('./tools/writing-assistant/core/snippet-store');
+const languageTool  = require('./tools/writing-assistant/core/languagetool-client');
+const styleRewrite  = require('./tools/writing-assistant/core/style-rewrite');
+
 if (process.platform === 'darwin') app.setActivationPolicy('regular');
 
 const SETTINGS_FILE = () => path.join(app.getPath('userData'), 'settings.json');
@@ -51,6 +55,7 @@ const toolWindows = new Map();
 let settings = { ...DEFAULT_SETTINGS };
 let menuOpen = false;
 let preMenuPosition = null;
+let prePanelBounds = null;
 let currentDisplayScaleFactor = 2;
 
 function updateClickThrough() {
@@ -155,6 +160,27 @@ function applyMenuOpenSize(open) {
     const anchor = preMenuPosition || { x: bounds.x, y: bounds.y };
     preMenuPosition = null;
     dockWindow.setBounds({ x: anchor.x, y: anchor.y, width, height });
+  }
+}
+
+// Generic resize for any "expand in place" (panel-mode) tool. Unlike
+// applyMenuOpenSize, this works off the literal bounds captured right before
+// opening rather than a mode-derived size, so it behaves identically no
+// matter which dock mode (bubble/sidebar) or state it was opened from.
+function applyToolPanelSize(open, dims) {
+  if (!dockWindow) return;
+
+  if (open) {
+    const bounds = dockWindow.getBounds();
+    prePanelBounds = { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height };
+    const { width, height } = dims || {};
+    const clamped = clampToWorkArea(bounds.x, bounds.y, width, height);
+    dockWindow.setBounds({ x: clamped.x, y: clamped.y, width, height });
+  } else {
+    const anchor = prePanelBounds || dockWindow.getBounds();
+    prePanelBounds = null;
+    const clamped = clampToWorkArea(anchor.x, anchor.y, anchor.width, anchor.height);
+    dockWindow.setBounds({ x: clamped.x, y: clamped.y, width: anchor.width, height: anchor.height });
   }
 }
 
@@ -308,6 +334,16 @@ ipcMain.handle('menu-shown', () => {
   updateClickThrough();
 });
 
+ipcMain.handle('tool-panel:open', (_evt, dims) => {
+  applyToolPanelSize(true, dims);
+  updateClickThrough();
+});
+
+ipcMain.handle('tool-panel:close', () => {
+  applyToolPanelSize(false);
+  updateClickThrough();
+});
+
 ipcMain.handle('updater:get-state', () => updater.getState());
 ipcMain.handle('updater:check', () => updater.checkForUpdate({ manual: true }));
 ipcMain.handle('updater:install', () => updater.installUpdate());
@@ -353,6 +389,42 @@ ipcMain.handle('domain-agent:analyze', async (_evt, rawDomain) => {
     const subdomainContext = rootReport ? analyzer.compareSubdomainToRoot(report, rootReport) : null;
 
     return { ok: true, report, rootReport, subdomainContext, scraped };
+  } catch (err) {
+    return { ok: false, error: err.message || String(err) };
+  }
+});
+
+ipcMain.handle('writing-assistant:get-store', () => snippetStore.getStore());
+
+ipcMain.handle('writing-assistant:save-snippet', (_evt, snippet) => {
+  try {
+    return { ok: true, store: snippetStore.upsertSnippet(snippet) };
+  } catch (err) {
+    return { ok: false, error: err.message || String(err) };
+  }
+});
+
+ipcMain.handle('writing-assistant:delete-snippet', (_evt, id) => ({
+  ok: true,
+  store: snippetStore.deleteSnippet(id)
+}));
+
+ipcMain.handle('writing-assistant:set-trigger-prefix', (_evt, prefix) => ({
+  ok: true,
+  store: snippetStore.setTriggerPrefix(prefix)
+}));
+
+ipcMain.handle('writing-assistant:check-grammar', async (_evt, payload) => {
+  try {
+    return { ok: true, result: await languageTool.check(payload || {}) };
+  } catch (err) {
+    return { ok: false, error: err.message || String(err) };
+  }
+});
+
+ipcMain.handle('writing-assistant:rewrite-style', async (_evt, { text, style } = {}) => {
+  try {
+    return { ok: true, result: await styleRewrite.rewriteStyle(text, style) };
   } catch (err) {
     return { ok: false, error: err.message || String(err) };
   }
