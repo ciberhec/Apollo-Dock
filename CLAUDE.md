@@ -164,6 +164,34 @@ the same pattern instead of inventing a new one:
   confirm before pushing, per the repo's default posture on shared/visible
   actions.
 
+## Distribution / code signing — [#16](https://github.com/ciberhec/Apollo-Dock/issues/16), BLOCKED
+
+Testers updating macOS started seeing a hard **"Malware Blocked and Moved to
+Trash"** dialog when opening the installed app — not the older "unidentified
+developer" warning, no right-click → Open bypass. Root cause confirmed by
+inspecting the actual built artifacts: the app has never been signed with a
+real Developer ID or notarized. `package.json`'s `build.mac` has no
+`identity`/`notarize` config plus explicit `hardenedRuntime: false` and
+`gatekeeperAssess: false`; `dist/mac-arm64/Apollo Dock.app` carries only
+Apple's mandatory ad-hoc signature (`spctl -a -vv` already reports
+"notarization indicates this code has been revoked"), and the x64 build is
+fully unsigned. `launcher/install.sh:155-158`'s post-install message
+("macOS will warn... unidentified developer. Right-click the app → Open →
+Open.") describes the old flow and no longer matches what testers hit.
+
+**Blocked**: fixing this for real needs an Apple Developer Program
+membership ($99/yr, signing + notarization) — confirmed as of 2026-08-04
+that none exists yet (personal or Apollo.io org). `electron-builder`
+24.13.3 (already pinned) auto-notarizes via `@electron/notarize` (already a
+transitive dep) once a real identity + `APPLE_ID`/`APPLE_APP_SPECIFIC_PASSWORD`/
+`APPLE_TEAM_ID` env vars are present — no custom `afterSign.js` needed for
+the standard case. Also needs `hardenedRuntime: true` (required for
+notarization, currently `false`). No reliable interim workaround exists for
+already-blocked testers beyond recovering the `.app` from Trash and running
+`xattr -cr` before relaunching, and even that isn't guaranteed to survive
+the next relaunch. Revisit once an Apple Developer Program enrollment
+(personal or org) is decided.
+
 ## Conventions worth following
 - New main-process network/business logic goes in `core/*.js` under the
   tool's folder, required directly into `main.js` — never inline in
