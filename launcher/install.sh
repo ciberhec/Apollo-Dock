@@ -46,18 +46,43 @@ needs_node_install=0
 if command -v node >/dev/null 2>&1; then
   current_major=$(node -p "process.versions.node.split('.')[0]")
   if (( current_major < 18 )); then
-    yellow "==> Node $(node -v) is older than 18. Upgrading via Homebrew…"
+    yellow "==> Node $(node -v) is older than 18. Need to upgrade…"
     needs_node_install=1
   else
     green "==> Node $(node -v) detected."
   fi
 else
-  yellow "==> Node.js not found. Installing via Homebrew…"
+  yellow "==> Node.js not found. Installing…"
   needs_node_install=1
 fi
 
 if (( needs_node_install == 1 )); then
-  brew install node
+  # macOS Ventura (13) and older are Homebrew Tier 2 — no pre-built node bottles,
+  # so Homebrew falls back to compiling llvm from source which reliably fails.
+  # Use nvm for those machines instead.
+  macos_major=$(sw_vers -productVersion | cut -d. -f1)
+  if (( macos_major < 14 )); then
+    yellow "==> macOS $(sw_vers -productVersion) detected — using nvm instead of Homebrew to avoid source compilation…"
+
+    if [[ ! -s "$HOME/.nvm/nvm.sh" ]]; then
+      curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
+    fi
+
+    SHELL_RC="$HOME/.zshrc"
+    [[ ! -f "$SHELL_RC" ]] && touch "$SHELL_RC"
+    if ! grep -q 'NVM_DIR' "$SHELL_RC"; then
+      printf '\nexport NVM_DIR="$HOME/.nvm"\n[ -s "$NVM_DIR/nvm.sh" ] && \\. "$NVM_DIR/nvm.sh"\n' >> "$SHELL_RC"
+    fi
+
+    export NVM_DIR="$HOME/.nvm"
+    # shellcheck disable=SC1091
+    \. "$NVM_DIR/nvm.sh"
+
+    nvm install 22
+    nvm use 22
+  else
+    NONINTERACTIVE=1 brew install node
+  fi
 fi
 
 # 3. npm install -----------------------------------------------------------
