@@ -189,8 +189,56 @@ the standard case. Also needs `hardenedRuntime: true` (required for
 notarization, currently `false`). No reliable interim workaround exists for
 already-blocked testers beyond recovering the `.app` from Trash and running
 `xattr -cr` before relaunching, and even that isn't guaranteed to survive
-the next relaunch. Revisit once an Apple Developer Program enrollment
-(personal or org) is decided.
+the next relaunch.
+
+**Confirmed reinstalling doesn't help (2026-08-05):** rebuilt from a clean
+`dist/` and reinstalled via `launcher/install.sh` end-to-end — identical
+`spctl`/`codesign` result every time (deterministic, not a stale-artifact
+fluke). Installed a fresh, non-quarantined copy (`xattr -p com.apple.quarantine`
+confirmed no quarantine attribute at all) and ran `open` on it directly: the
+`.app` was deleted from `~/Applications` within ~3 seconds — the block fires
+on first launch regardless of quarantine/download origin, not just for
+testers who downloaded a zip. Documented as a comment on #16.
+
+**Status: standing by on management approval (as of 2026-08-11).** Filed
+[#17](https://github.com/ciberhec/Apollo-Dock/issues/17) requesting the
+actual budget/procurement sign-off, separate from #16's technical writeup.
+To build the business case for leadership:
+- Added three sections to the Apollo Dock Platform Documentation Google Doc
+  (`1843VxdHx9fbWM51ka3zyb-ufTY8rmQKF0oq3gCOxQkg`, see the doc-update
+  workflow below): "Action Required — Apple Developer Program Enrollment"
+  (why/impact/practical value/the ask), its "Validation Process — What
+  Happens Once Approved" subsection (the non-technical step-by-step once
+  approved), and "Tester Survey Results — Round 1 (Domain Agent)" (real
+  numbers, see below).
+- Built and shipped a Google Form, "Apollo Dock — Tester Feedback Survey"
+  (id `1DKX5ngtZh8SrdQouAaNTzxQ_30RUBZwp4MRmwjgXSNs`, responses linked to a
+  Sheet, id `1XbbjXbcuPu_Gcujm-V-t1a9FpuAMH3cUarxHzFeiYFs`) via the Forms
+  API — created with `claude-mcp/create-tester-survey.js`. This needed two
+  one-time manual steps that aren't scriptable: enabling the Forms API and
+  the Sheets API for the same Google Cloud project the Docs integration
+  already uses (`console.developers.google.com/apis/api/<api>.googleapis.com/overview?project=871790994944`),
+  and linking the form's Responses tab to a Sheet from the Forms UI (no
+  REST endpoint for that). `claude-mcp/auth.js`'s `SCOPES` now also
+  includes `forms.body` and `forms.responses.readonly` alongside the
+  existing `documents`/`drive` scopes — re-running it re-authorizes all of
+  them at once, no separate token files per API.
+- Round 1 results (n=8, collected 2026-08-06): 100% of testers report
+  Apollo Dock cutting handle time on domain-authentication tickets (half
+  5+ min/ticket, half 1–5 min/ticket, zero "no change"/"worse"); 4.9/5
+  average satisfaction; a direct tester quote naming Apollo Dock as more
+  useful than DMARCian/MXToolBox specifically. This is the first
+  quantified evidence behind the doc's Value Proposition section (7) and
+  the Apple Dev Program ask itself.
+- Sent context/ask messages to testers (survey invite) and to AI
+  Enablement/Engineering Management/Support Management (what Apollo Dock
+  is, the tech stack, why it's safe, the Round 1 numbers above, the
+  Apple Dev Program ask and what happens without it) — English, Slack
+  mrkdwn (single `*bold*`/`_italic_`, no code-fence when actually pasting
+  since Slack renders fenced content as a literal, unformatted code block).
+
+Nothing to build until the budget is approved — next action on this is
+external (management decision), not code.
 
 ## Conventions worth following
 - New main-process network/business logic goes in `core/*.js` under the
